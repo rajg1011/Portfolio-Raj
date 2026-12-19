@@ -1,4 +1,5 @@
 import { XMLParser } from 'fast-xml-parser'
+import { firstImageFromHtml } from '@/lib/blog'
 
 export type RssItem = {
   title: string
@@ -88,15 +89,19 @@ export async function fetchMediumPosts(): Promise<PostInsert[]> {
   const xml = await res.text()
   const items = parseRssFeed(xml)
   const now = new Date().toISOString()
-  return items.map(item => ({
-    guid: typeof item.guid === 'object' ? item.guid['#text'] : String(item.guid),
-    slug: slugify(String(item.title)),
-    title: String(item.title),
-    excerpt: makeExcerpt(String(item.description || item['content:encoded'] || '')),
-    content_html: lazyLoadImages(shiftHeadingLevels(fixLazyImages(String(item['content:encoded'] || item.description || '')))),
-    cover_image_url: item['media:thumbnail']?.['@_url'] ?? null,
-    source_url: String(item.link),
-    published_at: new Date(item.pubDate).toISOString(),
-    synced_at: now,
-  }))
+  return items.map(item => {
+    const content_html = lazyLoadImages(shiftHeadingLevels(fixLazyImages(String(item['content:encoded'] || item.description || ''))))
+    return {
+      guid: typeof item.guid === 'object' ? item.guid['#text'] : String(item.guid),
+      slug: slugify(String(item.title)),
+      title: String(item.title),
+      excerpt: makeExcerpt(String(item.description || item['content:encoded'] || '')),
+      content_html,
+      // Medium's feed rarely includes media:thumbnail — fall back to the post's first image.
+      cover_image_url: item['media:thumbnail']?.['@_url'] ?? firstImageFromHtml(content_html),
+      source_url: String(item.link),
+      published_at: new Date(item.pubDate).toISOString(),
+      synced_at: now,
+    }
+  })
 }

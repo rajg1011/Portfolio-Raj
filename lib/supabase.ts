@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { cacheTag, cacheLife } from 'next/cache'
+import { firstImageFromHtml } from '@/lib/blog'
 
 export type Post = {
   id: string
@@ -14,7 +15,7 @@ export type Post = {
   guid: string
 }
 
-export type PostSummary = Pick<Post, 'slug' | 'title' | 'excerpt' | 'published_at'>
+export type PostSummary = Pick<Post, 'slug' | 'title' | 'excerpt' | 'published_at' | 'cover_image_url'>
 
 function makeClient() {
   return createClient(
@@ -29,10 +30,15 @@ export async function getPosts(): Promise<PostSummary[]> {
   cacheLife('days')
   const { data, error } = await makeClient()
     .from('posts')
-    .select('slug, title, excerpt, published_at')
+    .select('slug, title, excerpt, published_at, cover_image_url, content_html')
     .order('published_at', { ascending: false })
   if (error) throw error
-  return data ?? []
+  // content_html is only read here to derive a cover image; it is not returned,
+  // so the cached result stays small.
+  return (data ?? []).map(({ content_html, ...post }) => ({
+    ...post,
+    cover_image_url: post.cover_image_url ?? firstImageFromHtml(content_html ?? ''),
+  }))
 }
 
 export async function getPostBySlug(slug: string): Promise<Post | null> {
@@ -46,5 +52,6 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
     .single()
   if (error?.code === 'PGRST116') return null
   if (error) throw error
-  return data
+  if (!data) return null
+  return { ...data, cover_image_url: data.cover_image_url ?? firstImageFromHtml(data.content_html ?? '') }
 }

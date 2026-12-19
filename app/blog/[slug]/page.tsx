@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: post.excerpt,
       type: 'article',
       publishedTime: post.published_at,
+      authors: [siteUrl],
       url: `${siteUrl}/blog/${post.slug}`,
       images: post.cover_image_url
         ? [post.cover_image_url]
@@ -55,15 +56,33 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound()
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rajg.dev'
+  const postUrl = `${siteUrl}/blog/${post.slug}`
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: post.title,
-    description: post.excerpt,
-    datePublished: post.published_at,
-    url: `${siteUrl}/blog/${post.slug}`,
-    author: { '@type': 'Person', name: 'Raj Gupta' },
-    ...(post.cover_image_url ? { image: post.cover_image_url } : {}),
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.excerpt,
+        datePublished: post.published_at,
+        dateModified: post.synced_at || post.published_at,
+        url: postUrl,
+        mainEntityOfPage: postUrl,
+        inLanguage: 'en',
+        author: { '@type': 'Person', '@id': `${siteUrl}/#person`, name: 'Raj Gupta', url: siteUrl },
+        publisher: { '@id': `${siteUrl}/#person` },
+        image: post.cover_image_url ?? `${postUrl}/opengraph-image`,
+        isBasedOn: post.source_url,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: postUrl },
+        ],
+      },
+    ],
   }
 
   return (
@@ -83,7 +102,7 @@ export default async function BlogPostPage({ params }: Props) {
             Back to blog
           </Link>
 
-          <time className="text-xs text-zinc-600 block">
+          <time dateTime={post.published_at} className="text-xs text-zinc-600 block">
             {new Date(post.published_at).toLocaleDateString('en-US', {
               year: 'numeric',
               month: 'long',

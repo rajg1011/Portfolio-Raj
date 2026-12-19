@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Playfair_Display } from 'next/font/google'
-import { contact } from '@/data/content'
+import { bio, contact, skills } from '@/data/content'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -8,21 +8,28 @@ const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin']
 const playfair = Playfair_Display({ variable: '--font-playfair', subsets: ['latin'] })
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rajg.dev'
-const description = 'Full-stack and AI software engineer building backend systems, web products, and LLM-powered tooling.'
+const title = 'Raj Gupta - Full-Stack AI Software Engineer'
+const description =
+  'Raj Gupta is a full-stack AI software engineer building backend systems, event-driven services, and LLM tooling (MCP servers, RAG pipelines) with Node.js, Next.js, Kafka, PostgreSQL, and AWS.'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Raj Gupta - Full-Stack Software Engineer',
+    default: title,
     template: '%s | Raj Gupta',
   },
   description,
   keywords: [
     'Raj Gupta',
-    'Full-stack engineer',
+    'Raj Gupta software engineer',
+    'Raj Gupta developer',
+    'full-stack engineer',
     'AI engineer',
-    'software engineer',
-    'web developer',
-    'portfolio',
+    'backend engineer',
+    'MCP server developer',
+    'RAG pipelines',
+    'Node.js developer',
+    'Next.js developer',
+    'software engineer India',
   ],
   metadataBase: new URL(siteUrl),
   alternates: { canonical: siteUrl },
@@ -44,7 +51,7 @@ export const metadata: Metadata = {
     ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
     : {}),
   openGraph: {
-    title: 'Raj Gupta — Full-Stack Software Engineer',
+    title,
     description,
     type: 'website',
     url: siteUrl,
@@ -53,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Raj Gupta - Full-Stack Software Engineer',
+    title,
     description,
   },
 }
@@ -73,9 +80,15 @@ const jsonLd = {
       '@id': `${siteUrl}/#person`,
       name: 'Raj Gupta',
       url: siteUrl,
-      jobTitle:'Full-Stack Software Engineer',
+      jobTitle: 'Full-Stack AI Software Engineer',
+      description,
       email: `mailto:${contact.email}`,
+      image: `${siteUrl}/opengraph-image`,
       sameAs: [contact.github, contact.linkedin],
+      knowsAbout: skills.map(s => s.name),
+      worksFor: { '@type': 'Organization', name: bio.experience[0].company },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Chitkara University' },
+      address: { '@type': 'PostalAddress', addressLocality: 'Gurugram', addressCountry: 'IN' },
     },
     {
       '@type': 'WebSite',
@@ -84,6 +97,7 @@ const jsonLd = {
       name: 'Raj Gupta',
       description,
       publisher: { '@id': `${siteUrl}/#person` },
+      inLanguage: 'en',
     },
   ],
 }

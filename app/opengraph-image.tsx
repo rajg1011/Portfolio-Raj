@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-export const alt = 'Raj Gupta - Full-Stack & AI Engineer'
+export const alt = 'Raj Gupta - Full-Stack AI Engineer'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -79,7 +79,7 @@ export default async function OGImage() {
               textShadow: '0 2px 12px rgba(0,0,0,0.9)',
             }}
           >
-            Raj Gupta · Full-Stack & AI Engineer
+            Raj Gupta · Full-Stack AI Engineer
           </div>
 
           <div

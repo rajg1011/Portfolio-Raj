@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Raj Gupta - Software Engineer',
+    name: 'Raj Gupta - Full-Stack AI Software Engineer',
     short_name: 'Raj Gupta',
-    description: 'Software engineer focused on data systems and web products.',
+    description: 'Full-stack AI software engineer building backend systems and LLM tooling.',
     start_url: '/',
     display: 'standalone',
     background_color: '#111113',
